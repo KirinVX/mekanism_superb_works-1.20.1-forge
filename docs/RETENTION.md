@@ -1,4 +1,4 @@
-# 回收与权重模型（2.0.16）
+# 回收与权重模型（2.1.0）
 
 模型公式：`p_i = clamp(q/10000 × s_i/10000 × min(1, weight_i/max(1, default_weight)), 0, 1)`；
 `output_i = min(amount_i, floor(amount_i×p_i) + Bernoulli(frac))`。

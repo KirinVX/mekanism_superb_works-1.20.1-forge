@@ -3,7 +3,7 @@
 面向 **Minecraft 1.20.1 / Forge 47.4.x** 的 **Mekanism × Superb Warfare** 附属机器：
 `mekanism_superb_works:assembly_table`（通用卓越装配台 / Superb Assembly Table）。
 
-**版本：2.1.0（开发中，尚未发布；`main` 分支为 2.1.0 开发代码，最新 Release 为 2.0.16）**
+**版本：2.1.0（已发布；最新 Release 为 2.1.0）**
 
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 > 本项目不是 Mekanism 或 Superb Warfare 官方作品，也未获其背书。
@@ -16,7 +16,8 @@
 | 强制前置 | Mekanism `10.4.16.80`（`[10.4.16,10.5)`）；Superb Warfare `0.8.9`（`[0.8.9,0.8.10)`） |
 | 可选 | JEI `15.x`（原生“显示配方”悬停/点击、标记槽左键/R 查配方；编译期 `compileOnly`）；InstantUnify（标签统一兼容） |
 | 本项目许可 | 自有代码与除下述 MIT 衍生贴图/音效外的原创资源：**GPL-3.0-only**（`LICENSE.txt`）；版权人 KirinVX；每个 Release 随附对应 source zip |
-| 第三方 | Mekanism（MIT）机器框架/组件、`crusher.ogg` 音效、`steel_casing.png` 衍生方块贴图、`upgrade_energy.png` 衍生容量升级贴图（署名见 `NOTICE.txt`、`THIRD-PARTY.md`、`licenses/third-party/Mekanism-MIT.txt`）；Mekanism: Empowered Core（MIT）的 Upgrade 枚举扩展/Mixin 技术思路（见 `licenses/third-party/MekanismEmpoweredCore-MIT.txt`）；JEI（MIT，可选、不打包）；Superb Warfare（其 mods.toml 声明 GPL v3.0）仅运行期只读反射，不打包/不链接 |
+| 机器贴图 | 六面贴图由 **1CEWOOD** 创作并提供（Copyright (C) 2026 1CEWOOD；GPL-3.0-only） |
+| 第三方 | Mekanism（MIT）机器框架/组件、`crusher.ogg` 音效、`upgrade_energy.png` 衍生容量升级贴图（署名见 `NOTICE.txt`、`THIRD-PARTY.md`、`licenses/third-party/Mekanism-MIT.txt`）；Mekanism: Empowered Core（MIT）的 Upgrade 枚举扩展/Mixin 技术思路（见 `licenses/third-party/MekanismEmpoweredCore-MIT.txt`）；JEI（MIT，可选、不打包）；Superb Warfare（其 mods.toml 声明 GPL v3.0）仅运行期只读反射，不打包/不链接 |
 
 对应源码随 Release 的 source zip 提供，也可从上述仓库获取；单独取得 jar 时可按 GPLv3 第 6 条从仓库/Release 获取源码。
 
@@ -46,17 +47,18 @@
 - **MEK 机制**：机器基类/GUI/侧配/升级/安全/红石检测/消音/警告/气体与能量管理继承自 MEK；能量/乙烯按 tick 消耗；**红石检测按钮生效**（禁用/高/低/脉冲；不满足时状态“红石待机”，不耗能、不推进、保留进度与待处理产物）；自动弹出使用 **MEK 原生 `TileComponentEjector`**（物品/气体/能量按输出面与各配置的“弹出”开关；与 MEK 机器行为一致）；循环音效使用 **MEK 原生 `TileEntityMekanism` 声音路径**（激活播放/停用停止/消音与冷却）；拆解输出/装配输出可被漏斗等抽取。
 - **安全与边界**：输出槽放不下整单结果时，不放入任何产物、不消耗输入，保留 pending 结果与输入，状态“空间不足”；腾出空间后自动继续。结果全部被保存率舍去（0 个物品）时正常消耗输入。
 - **GUI 槽位配色（MEK 风格）**：化学品输入槽固定为 **INPUT 红色**（不随拆解/装配模式变化），气体按 MEK 化学罐方式逐面配置输入 / 输出 / 输入输出；标记槽为**青色**（DARK_AQUA）；6×4 / 单槽仍按输入红、输出蓝边框随模式切换。
+- **机器贴图**：32×32 六面像素贴图（正面屏幕与警示条、左右侧百叶、背面接口、顶部导轨、底部面板；由 **1CEWOOD** 提供），六面模型随机器朝向旋转；物品栏沿用同一方块模型。
 - **其它**：镐 `mineable/pickaxe`；拆台按 MEK loot `copy_nbt` 保留内容物/气体/能量/升级/配置/自定义状态；中文配置注释。
 
 ## 不在范围 / 已知限制
 
 - **自动匹配配方**：不提供；空标记装配永远锁定，必须选配方。没有 AE2 专用集成/自动供给；任何标准 ItemHandler 自动化按已选配方投料/取产物。
 - **附加回收模式**：不提供；仅“加权概率 + 随机舍入”单一模型。
-- **美术**：当前为占位风格，最终美术未定。
+- **美术**：机器六面贴图已更新为 **1CEWOOD** 提供的 32×32 像素风格；容量升级图标沿用 MEK 升级插件衍生样式；GUI 使用 MEK 原生界面，最终整体美术仍可能继续调整。
 - **旧 1.0.0 存档**：不兼容，不提供迁移。
 - **容量升级获取**：默认合成配方参考 MEK 现有升级插件，中心材料改为钻石粉：有序合成 `G / A#A / G`，其中 `G=#forge:glass/silica`、`A=#mekanism:alloys/infused`、`#=#forge:dusts/diamond`；也可从创造标签获取。配方文件：`data/mekanism_superb_works/recipes/capacity_upgrade.json`。
-- **Upgrade 枚举扩展兼容性**：容量升级通过 Mixin 在 Mekanism 的 `Upgrade` 枚举末尾追加常量（与 Mekanism: Empowered Core 同类技术）；与同样扩展该枚举的其他模组同时使用时可能需要额外兼容验证（本整合包未装此类模组）。服务端/客户端都需安装本模组。
-- 完整整合包 KubeJS 固定炮台覆盖、InstantUnify 实际配置回归、部分修饰键/逐面侧配/红石完整通电断电等交互尚未逐项实机确认；请以实际环境测试为准。
+- **Upgrade 枚举扩展兼容性**：容量升级通过 Mixin 在 Mekanism 的 `Upgrade` 枚举末尾追加常量（与 Mekanism: Empowered Core 同类技术）；与同样扩展该枚举的其他模组同时使用时需要额外兼容验证（未与这类模组联合测试）。服务端/客户端都需安装本模组。
+- 以下交互尚未逐项实机确认：Shift+点击类 GUI 交互（DUMP 清空、Shift+左键整组移动）、拆台物品逐字段回放/扳手、升级 GUI 拖入、外部气体管道/升级卡、逐面禁用/反向细节、红石 HIGH/LOW/PULSE 完整通电/断电切换、完整整合包 KubeJS 固定炮台覆盖、InstantUnify 实际配置回归、默认容量升级配方的工作台逐格合成流程（数据包加载已验证）。请以实际环境测试为准。
 
 ## 配置
 
@@ -73,17 +75,16 @@
 
 ## 构建与自检
 
-需要 **Java 17**；不要提交本机 JDK 路径到 `gradle.properties`（用 `JAVA_HOME` 或环境配置）。
+需要 **Java 17**；通过 `JAVA_HOME` 或环境配置指定 JDK 17，不要把本机 JDK 路径提交到 `gradle.properties`。
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 .\gradlew.bat clean build --console=plain
 .\gradlew.bat selfCheck --console=plain
 ```
 
 - `build` 包含 `selfCheck`（64 项）。
 - Mekanism 依赖来自 `https://modmaven.dev/`；JEI API 来自 `https://maven.blamejared.com/`（仅 `compileOnly`，不会打入 jar）；SBW 仅运行期反射，不参与编译。
-- 发布产物：GitHub Release（jar、source zip、SHA-256）。
+- 发布产物：GitHub Releases（`v2.1.0`：jar、source zip、SHA-256）；对应源码也可从仓库获取。
 
 ## 文档
 

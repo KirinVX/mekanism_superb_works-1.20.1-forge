@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "mekanism_superb_works:block/assembly_table"
+    "particle": "mekanism_superb_works:block/assembly_table_right",
+    "north": "mekanism_superb_works:block/assembly_table_front",
+    "south": "mekanism_superb_works:block/assembly_table_back",
+    "east": "mekanism_superb_works:block/assembly_table_right",
+    "west": "mekanism_superb_works:block/assembly_table_left",
+    "up": "mekanism_superb_works:block/assembly_table_top",
+    "down": "mekanism_superb_works:block/assembly_table_bottom"
   }
 }

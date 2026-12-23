@@ -1,6 +1,10 @@
 # 版本说明
 
-## 2.1.0 — 容量升级（开发中，尚未发布）
+## 2.1.0 — 容量升级（正式发布）
+
+发布日期：2026-12-23
+
+适用：Minecraft 1.20.1 / Forge 47.4.x；Mekanism 10.4.16.80；Superb Warfare 0.8.9。
 
 ### 新增
 
@@ -15,14 +19,20 @@
 - **与 MEK 10.4.16.80 源码对比去重**：删除自实现、改用 MEK 原生：① 自动弹出改用 `TileComponentEjector.setOutputData(configComponent, ITEM, GAS, ENERGY)` + `TileEntityConfigurableMachine.onUpdateServer` 原生 tick；② 循环音效改用 `TileEntityMekanism` 原生 `updateSound`/`canPlaySound`（不再自管 SoundInstance/冷却/`setRemoved`）；③ `getInfo` 非容量升级委托 `super.getInfo`（复用 MEK 默认 SPEED/倍率说明）。容量升级 Math/Mixin、配方循环与回收、幽灵提示、JEI 等 MEK 无对应功能的自有逻辑保留。
 - 创造标签现在实际列出装配台与容量升级（之前标签为空）。
 - GUI 槽位配色对齐 MEK：化学品输入槽改为 `DataType.INPUT`（红色），**不随模式切换变化**；气体侧配置改为 MEK 单罐 IO 方式（`setupIOConfig`，可逐面配置输入/输出/输入输出；提取谓词允许外部抽取）；标记槽改为青色 `SlotType.OUTPUT_2`（DARK_AQUA）。
+- **机器六面贴图更新**：由 **1CEWOOD** 创作并提供（Copyright (C) 2026 1CEWOOD，GPL-3.0-only）的 32×32 像素六面贴图（`textures/block/assembly_table_{front,back,left,right,top,bottom}.png`）替换 2.0.16 的 MEK `steel_casing` 衍生占位贴图；模型改为 `minecraft:block/cube` 六面映射（正面屏幕与警示条、左右侧百叶、背面接口、顶部导轨、底部面板），随机器朝向旋转；物品模型复用该方块模型。设计稿“MSW 2.0.16”为旧版标注，本版本按 2.1.0 收录。
 - 输出空间预演（`simulateInsert`）改用 6×4 槽组动态上限；基础无升级时行为仍为 64。
 - SelfCheck 增至 **64 项**（新增容量上限算术边界检查）。
 
 ### 说明
 
 - 容量升级默认配方参考 MEK 现有升级插件（有序 `G / A#A / G`；`G=#forge:glass/silica`、`A=#mekanism:alloys/infused`），中心材料改为钻石粉 `#forge:dusts/diamond`；配方文件 `data/mekanism_superb_works/recipes/capacity_upgrade.json`；创造标签中也可获取。
-- 与同样扩展 Mekanism `Upgrade` 枚举的其他模组同时使用可能需要兼容验证（本整合包未装此类模组）；服务端与客户端都需安装。
-- 构建通过 `clean build` 与 SelfCheck 64/0；2.1.0 尚未发布 Release；`main` 分支包含 2.1.0 开发代码，最新 Release 仍为 2.0.16（待封版）。
+- 构建通过 `clean build`（离线环境可用 `--offline`）与 `SelfCheck: 64 checks, 0 failures`；本 Release 提供 jar、source zip 与 SHA-256（见 GitHub Release `v2.1.0`）。
+
+### 已知限制 / 未逐项确认（2.1.0）
+
+- 与同样扩展 Mekanism `Upgrade` 枚举的其他模组同时使用需要额外兼容验证（未与这类模组联合测试）；服务端与客户端均需安装本模组。
+- 以下交互尚未逐项实机确认：Shift+点击类 GUI 交互（DUMP 清空、Shift+左键整组移动）、拆台物品逐字段回放/扳手、升级 GUI 拖入、外部气体管道/升级卡、逐面禁用/反向细节、红石 HIGH/LOW/PULSE 完整通电/断电切换、完整整合包 KubeJS 固定炮台覆盖、InstantUnify 实际配置回归、默认容量升级配方的工作台逐格合成流程（数据包加载已验证）。请以实际环境测试为准。
+- 不提供自动匹配配方 / AE2 专用集成；不提供附加回收模式；旧 1.0.0 存档不兼容；整体美术仍可能继续调整。
 
 ## 2.0.16 — 首个公开版本
 

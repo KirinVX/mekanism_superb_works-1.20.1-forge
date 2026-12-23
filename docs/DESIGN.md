@@ -1,6 +1,6 @@
 # Mekanism: Superb Works — 当前设计基线（2.1.0）
 
-本文描述**当前实现**（2.1.0 开发中；`main` 分支；最新 Release 2.0.16）。
+本文描述**当前实现**（2.1.0 正式发布；最新 Release 2.1.0）。
 任何与代码不一致之处以代码为准并应修正本文；发布前已按代码核对。
 
 ## 1. 身份、依赖与许可
@@ -10,12 +10,12 @@
 | modid / 命名空间 / 工程 | `mekanism_superb_works` / `mekanism_superb_works-1.20.1-forge` |
 | 中文 / 英文展示名 | 通用机械：卓越工坊 / Mekanism: Superb Works |
 | 方块 ID | `mekanism_superb_works:assembly_table`（中文“通用卓越装配台”） |
-| 版本 | 2.1.0（开发中，尚未发布；`main` 分支） |
+| 版本 | 2.1.0（已发布） |
 | Minecraft / Forge | 1.20.1 / Forge 47.4.x（编译 47.4.10） |
 | 强制前置 | Mekanism 10.4.16.80（mods.toml `[10.4.16,10.5)`）；Superb Warfare 0.8.9（`[0.8.9,0.8.10)`） |
 | 可选前置 | JEI 15.x（`compileOnly`；运行时可选）；InstantUnify 1.0.0（标签统一；运行时可选） |
 | 本项目许可 | 自有代码与原创资源 **GPL-3.0-only**（`LICENSE.txt`）；版权人 KirinVX（`NOTICE.txt`） |
-| 第三方 | Mekanism MIT（机器框架/组件、`crusher.ogg` 音效、由 `steel_casing` 修改的方块贴图）；JEI MIT（仅可选、不打包）；Superb Warfare 其 mods.toml 声明 GPL v3.0，仅运行期只读反射，不打包/不链接。详见 `THIRD-PARTY.md`、`licenses/third-party/` |
+| 第三方 | Mekanism MIT（机器框架/组件、`crusher.ogg` 音效、`upgrade_energy.png` 衍生的容量升级物品贴图）；JEI MIT（仅可选、不打包）；Superb Warfare 其 mods.toml 声明 GPL v3.0，仅运行期只读反射，不打包/不链接。详见 `THIRD-PARTY.md`、`licenses/third-party/` |
 
 本项目为独立附属模组，不是 Mekanism 或 Superb Warfare 官方作品。
 
@@ -88,7 +88,7 @@ output_i = min(amount_i, floor(amount_i × p_i) + Bernoulli(frac(amount_i × p_i
   - `mode`：obsolete，忽略并警告；
   - 仅旧 `retention_rate`：作 `retention_rate_min`、`max=10000` 并警告；存在新键时忽略旧键并警告；
   - `auto_match`：obsolete，忽略并警告。
-- 配置模板与测试实例键：`quantity_rate_min/max`、`retention_rate_min/max`、`default_weight`、`weights`；模板默认 10000/10000/10000/10000、default_weight=10；测试实例 q=8000/8000、s=8000/10000、default_weight=10。
+- 配置模板键：`quantity_rate_min/max`、`retention_rate_min/max`、`default_weight`、`weights`；默认 10000/10000/10000/10000、default_weight=10。
 
 ## 6. 配方索引
 
@@ -114,15 +114,15 @@ output_i = min(amount_i, floor(amount_i × p_i) + Bernoulli(frac(amount_i × p_i
 - NBT 自定义键：`MswMode, MswPrecision, MswMarker, MswBoundRecipe, MswProgress, MswHasPending, MswPendingOutputs`；容器同步：模式/精准/状态/进度/hintTicks/marker 与既有 MEK 同步字段。
 - 掉落：MEK loot table（`copy_nbt`）保留机器物品的 `mekData`（`Items` 含 6×4/单槽/能量槽/气体槽；容量升级随 `componentUpgrade` 保存；能量/气体/升级/配置等）；合成表按有序配方，不校验 NBT、不继承 owner。
 - 挖掘：`data/minecraft/tags/blocks/mineable/pickaxe.json` → `mekanism_superb_works:assembly_table`。
-- 配方/贴图/音效：`assembly_table_running.ogg` 为 MEK `crusher.ogg` 改名（MIT，见 NOTICE/THIRD-PARTY）；方块贴图由 MEK `steel_casing.png` 修改（MIT 署名）；物品贴图 `capacity_upgrade.png` 由 MEK `upgrade_energy.png` 修改（保留升级插件边框，中央图案改为紧凑、边框相接的“品”型三方块；MIT 署名）；`UpgradeMixin`/`UpgradeUtilsMixin` 的枚举扩展方式参考 Mekanism: Empowered Core（Lapis256，MIT；见 `licenses/third-party/MekanismEmpoweredCore-MIT.txt`）；其余模型/语言/GUI 占位图为项目原创（GPL-3.0-only）。容量升级默认配方参考 MEK 升级插件：有序 `G / A#A / G`，`G=#forge:glass/silica`、`A=#mekanism:alloys/infused`、`#=#forge:dusts/diamond`（`data/mekanism_superb_works/recipes/capacity_upgrade.json`）。美术最终设计**暂缓**。
+- 配方/贴图/音效：`assembly_table_running.ogg` 为 MEK `crusher.ogg` 改名（MIT，见 NOTICE/THIRD-PARTY）；机器方块六面贴图 `assets/mekanism_superb_works/textures/block/assembly_table_{front,back,left,right,top,bottom}.png` 为 32×32 像素艺术，由 **1CEWOOD** 创作并提供（Copyright (C) 2026 1CEWOOD），从其六面设计稿转换为 Minecraft 贴图（项目原创资源，GPL-3.0-only；已取代 2.0.16 的 MEK `steel_casing.png` 衍生占位贴图）；`models/block/assembly_table.json` 使用 `minecraft:block/cube` 六面映射（north=front、south=back、east=right、west=left、up=top、down=bottom；particle=right），blockstate 按 `facing` 旋转模型，物品模型复用该方块模型；物品贴图 `capacity_upgrade.png` 由 MEK `upgrade_energy.png` 修改（保留升级插件边框，中央图案改为紧凑、边框相接的“品”型三方块；MIT 署名）；`UpgradeMixin`/`UpgradeUtilsMixin` 的枚举扩展方式参考 Mekanism: Empowered Core（Lapis256，MIT；见 `licenses/third-party/MekanismEmpoweredCore-MIT.txt`）；其余模型/语言/GUI 占位图为项目原创（GPL-3.0-only）。容量升级默认配方参考 MEK 升级插件：有序 `G / A#A / G`，`G=#forge:glass/silica`、`A=#mekanism:alloys/infused`、`#=#forge:dusts/diamond`（`data/mekanism_superb_works/recipes/capacity_upgrade.json`）。整体美术仍可能继续调整。
 
 ## 9. 明确放弃/暂缓/不在范围
 
 - **自动匹配配方**：放弃，不保留代码（见 §4）；无 `auto_match`、无 AE2 自动配方/签名匹配。
 - **附加回收模式**：已删除；旧键兼容仅用于加载提示。
-- **美术设计**：暂缓；当前为占位风格。
+- **美术设计**：机器六面贴图已更新为 **1CEWOOD** 提供的 32×32 像素风格（见上）；其它界面/图标沿用 MEK 原生或衍生风格，整体美术仍可能继续调整。
 - **AE2 专项集成**：无；仅通用 ItemHandler 输入/输出。
-- **未验证/已知限制**：Shift+点击类修饰键交互、完整 KubeJS 整合包覆盖、旧 1.0.0 存档不兼容、部分升级/气体/侧配逐项实机、红石完整通电/断电切换、AE2 仅按通用 ItemHandler 未单独实测等（详见 `docs/RELEASE-NOTES.md` 的“已知未逐项实机确认”）。
+- **未验证/已知限制**：Shift+点击类 GUI 交互（DUMP 清空/Shift+左键整组移动）、完整 KubeJS 整合包覆盖、旧 1.0.0 存档不兼容、部分升级/气体/侧配逐项实机、红石完整通电/断电切换、AE2 仅按通用 ItemHandler 未单独实测、默认容量升级配方的工作台逐格合成流程（数据包加载已验证）等（详见 `docs/RELEASE-NOTES.md` 的“2.1.0 已知限制 / 未逐项确认”）。
 
 ## 10. 构建与验证
 

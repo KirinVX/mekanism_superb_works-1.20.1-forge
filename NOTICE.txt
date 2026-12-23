@@ -33,15 +33,20 @@ Mekanism integration:
     - Machine work sound: Mekanism crusher sound effect (assets/mekanism/sounds/tile/crusher.ogg),
       copied under the MIT License and renamed to
       assets/mekanism_superb_works/sounds/assembly_table_running.ogg ("Superb Assembly Table working").
-    - Block texture: assets/mekanism_superb_works/textures/block/assembly_table.png is a
-      modified derivative of Mekanism's assets/mekanism/textures/block/steel_casing.png
-      (central marker changed; the remainder is a pixel-identical copy), used under the MIT License.
     - Capacity upgrade item texture: assets/mekanism_superb_works/textures/item/capacity_upgrade.png
       is a modified derivative of Mekanism's assets/mekanism/textures/item/upgrade_energy.png
       (upgrade-plugin frame retained; central glyph replaced by three blocks in a triangular
       "pin"-like arrangement), used under the MIT License.
   Mekanism's MIT license text is in licenses/third-party/Mekanism-MIT.txt; attribution and
   third-party details are in THIRD-PARTY.md.
+
+Machine block textures:
+  The six 32x32 face textures under assets/mekanism_superb_works/textures/block/
+  (assembly_table_front/back/left/right/top/bottom.png) were created by 1CEWOOD
+  (Copyright (C) 2026 1CEWOOD) and provided for inclusion in this project. They are released
+  as part of the project's original assets under GPL-3.0-only. They replace the earlier
+  Mekanism steel_casing-derived placeholder.
+  See THIRD-PARTY.md for details.
 
 Mixin upgrade-enum extension technique:
   The approach used to append a custom constant to Mekanism's Upgrade enum (an @Invoker on the
