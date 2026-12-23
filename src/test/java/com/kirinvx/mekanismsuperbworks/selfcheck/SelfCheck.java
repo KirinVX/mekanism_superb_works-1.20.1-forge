@@ -6,6 +6,7 @@ import com.kirinvx.mekanismsuperbworks.balance.RetentionEntry;
 import com.kirinvx.mekanismsuperbworks.balance.RetentionPlan;
 import com.kirinvx.mekanismsuperbworks.balance.UpgradeMath;
 import com.kirinvx.mekanismsuperbworks.config.Settings;
+import com.kirinvx.mekanismsuperbworks.machine.CapacityUpgradeMath;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,7 @@ public final class SelfCheck {
         testPrecisionCostOnlyWithEligibleRare();
         testZeroRateAndWeightZero();
         testUpgradeBounds();
+        testCapacityUpgradeMath();
         System.out.println("SelfCheck: " + checks + " checks, " + failures.size() + " failures");
         for (String f : failures) {
             System.out.println("FAIL: " + f);
@@ -206,6 +208,18 @@ public final class SelfCheck {
         check(!UpgradeMath.perTickGasFits(200, 200, 1000, 4, 20.0), "gas bound rejects multiplier 20");
         check(Math.round(UpgradeMath.energyPerTickJoules(usage * 8, 8, 0, 20.0)) == 8_000_000L,
                 "multiplier 20 worst precision energy 8M J/t");
+    }
+
+    private static void testCapacityUpgradeMath() {
+        check(CapacityUpgradeMath.gridStackLimit(0) == 64, "capacity: base grid limit 64");
+        check(CapacityUpgradeMath.gridStackLimit(1) == 128, "capacity: 1 upgrade -> 128 per grid slot");
+        check(CapacityUpgradeMath.gridStackLimit(2) == 256, "capacity: 2 upgrades -> 256 per grid slot");
+        check(CapacityUpgradeMath.gridStackLimit(3) == 256, "capacity: 3 upgrades clamps to 2");
+        check(CapacityUpgradeMath.gridStackLimit(2) == 4 * CapacityUpgradeMath.BASE_STACK_LIMIT,
+                "capacity: max = 4 stacks (256)");
+        check(CapacityUpgradeMath.gridStackLimit(-3) == 64, "capacity: negative count clamps to 0");
+        check(CapacityUpgradeMath.installed(100) == 2, "capacity: installed() clamps to 2");
+        check(CapacityUpgradeMath.MAX_UPGRADES == 2, "capacity: installable maximum is 2");
     }
 
     private static long amount(RetentionPlan plan, String id) {

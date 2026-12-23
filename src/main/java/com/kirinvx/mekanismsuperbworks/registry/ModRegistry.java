@@ -5,6 +5,8 @@ import com.kirinvx.mekanismsuperbworks.block.AssemblyTableItem;
 import com.kirinvx.mekanismsuperbworks.blockentity.AssemblyTableTile;
 import com.kirinvx.mekanismsuperbworks.config.ConfigManager;
 import com.kirinvx.mekanismsuperbworks.inventory.AssemblyTableContainer;
+import com.kirinvx.mekanismsuperbworks.item.CapacityUpgradeItem;
+import com.kirinvx.mekanismsuperbworks.machine.CapacityUpgrades;
 import java.util.EnumSet;
 import mekanism.api.Upgrade;
 import mekanism.common.block.attribute.AttributeEnergy;
@@ -27,10 +29,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
@@ -44,6 +48,8 @@ public final class ModRegistry {
     public static final TileEntityTypeDeferredRegister TILE_ENTITIES = new TileEntityTypeDeferredRegister(MOD_ID);
     public static final ContainerTypeDeferredRegister CONTAINERS = new ContainerTypeDeferredRegister(MOD_ID);
     public static final SoundEventDeferredRegister SOUNDS = new SoundEventDeferredRegister(MOD_ID);
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
@@ -54,6 +60,10 @@ public final class ModRegistry {
     public static final BlockRegistryObject<AssemblyTableBlock, AssemblyTableItem> ASSEMBLY_TABLE;
     public static TileEntityTypeRegistryObject<AssemblyTableTile> ASSEMBLY_TABLE_TILE;
     public static ContainerTypeRegistryObject<AssemblyTableContainer> ASSEMBLY_TABLE_CONTAINER;
+    /** Capacity upgrade plugin; stacks to 64 as an item, up to 8 installed per machine. */
+    public static final RegistryObject<Item> CAPACITY_UPGRADE =
+            ITEMS.register("capacity_upgrade", () -> new CapacityUpgradeItem(
+                    new Item.Properties().stacksTo(64)));
     public static final RegistryObject<CreativeModeTab> CREATIVE_TAB;
 
     static {
@@ -68,7 +78,8 @@ public final class ModRegistry {
                 Attributes.COMPARATOR,
                 new AttributeGui(() -> ASSEMBLY_TABLE_CONTAINER, null),
                 new AttributeSound(ASSEMBLY_TABLE_RUNNING),
-                new AttributeUpgradeSupport(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.GAS, Upgrade.MUFFLING)),
+                new AttributeUpgradeSupport(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.GAS,
+                        Upgrade.MUFFLING, CapacityUpgrades.capacity())),
                 new AttributeEnergy(ConfigManager::usageJoules, ConfigManager::storageJoules)
         );
 
@@ -87,6 +98,10 @@ public final class ModRegistry {
         CREATIVE_TAB = TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(ASSEMBLY_TABLE.getBlock().asItem()))
+                .displayItems((params, output) -> {
+                    output.accept(ASSEMBLY_TABLE.getBlock().asItem());
+                    output.accept(CAPACITY_UPGRADE.get());
+                })
                 .build());
     }
 
@@ -98,6 +113,7 @@ public final class ModRegistry {
         TILE_ENTITIES.register(modBus);
         CONTAINERS.register(modBus);
         SOUNDS.register(modBus);
+        ITEMS.register(modBus);
         TABS.register(modBus);
     }
 }

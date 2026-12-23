@@ -140,8 +140,8 @@ public class AssemblyTableScreen extends GuiConfigurableTile<AssemblyTableTile, 
                 Component.translatable("tooltip.mekanism_superb_works.precision"),
                 () -> sendButton(2), SwitchType.LOWER_ICON));
 
-        // Ghost marker (EXTRA yellow border) above the MEK DUMP button.
-        GuiSlot markerSlot = new GuiSlot(SlotType.EXTRA, this,
+        // Ghost marker (cyan border, MEK OUTPUT_2/DARK_AQUA color) above the MEK DUMP button.
+        GuiSlot markerSlot = new GuiSlot(SlotType.OUTPUT_2, this,
                 AssemblyTableTile.MARKER_X - 1, AssemblyTableTile.MARKER_Y - 1) {
             @Override
             public void renderToolTip(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -248,7 +248,8 @@ public class AssemblyTableScreen extends GuiConfigurableTile<AssemblyTableTile, 
             return null;
         }
         if (sx == AssemblyTableTile.GAS_SLOT_X && sy == AssemblyTableTile.GAS_SLOT_Y) {
-            return DataType.OUTPUT_2;
+            // Fixed INPUT red; does not change with the machine's dismantle/assemble mode.
+            return DataType.INPUT;
         }
         return super.findDataType(slot);
     }
@@ -453,7 +454,7 @@ public class AssemblyTableScreen extends GuiConfigurableTile<AssemblyTableTile, 
 
     /** One-pixel MEK-like input/output group frame drawn over the outer slot border. */
     private static final class RoleFrame extends AbstractWidget {
-    private final BooleanSupplier output;
+        private final BooleanSupplier output;
 
         RoleFrame(int x, int y, int width, int height, BooleanSupplier output) {
             super(x, y, width, height, Component.empty());

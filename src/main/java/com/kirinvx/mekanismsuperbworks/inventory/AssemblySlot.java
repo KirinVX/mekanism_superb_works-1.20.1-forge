@@ -13,6 +13,9 @@ public final class AssemblySlot extends BasicInventorySlot {
         GRID
     }
 
+    private final AssemblyTableTile tile;
+    private final Kind kind;
+
     public AssemblySlot(AssemblyTableTile tile, Kind kind, IContentsListener listener, int x, int y) {
         super(
                 (stack, type) -> tile.canExtract(kind, type),
@@ -20,6 +23,22 @@ public final class AssemblySlot extends BasicInventorySlot {
                 stack -> tile.isItemValid(kind, stack, AutomationType.MANUAL),
                 listener, x, y
         );
+        this.tile = tile;
+        this.kind = kind;
+    }
+
+    /**
+     * Overrides MEK's fixed-limit behavior so the 6x4 grid can hold overstacks while capacity
+     * upgrades are installed via Mekanism's normal upgrade slots. The single slot
+     * stays at a normal 64 stack. The grid limit is dynamic: removing upgrades lowers the limit
+     * for future insertions without deleting items already present.
+     */
+    @Override
+    public int getLimit(ItemStack stack) {
+        if (kind == Kind.GRID) {
+            return tile.gridStackLimit();
+        }
+        return super.getLimit(stack);
     }
 
     /**

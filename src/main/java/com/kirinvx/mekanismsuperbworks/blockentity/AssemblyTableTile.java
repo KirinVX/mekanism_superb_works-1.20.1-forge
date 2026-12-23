@@ -9,6 +9,8 @@ import com.kirinvx.mekanismsuperbworks.MekanismSuperbWorks;
 import com.kirinvx.mekanismsuperbworks.config.ConfigManager;
 import com.kirinvx.mekanismsuperbworks.config.Settings;
 import com.kirinvx.mekanismsuperbworks.inventory.AssemblySlot;
+import com.kirinvx.mekanismsuperbworks.machine.CapacityUpgradeMath;
+import com.kirinvx.mekanismsuperbworks.machine.CapacityUpgrades;
 import com.kirinvx.mekanismsuperbworks.machine.MachineMode;
 import com.kirinvx.mekanismsuperbworks.machine.MachineStatus;
 import com.kirinvx.mekanismsuperbworks.recipe.AssemblyRecipe;
@@ -29,7 +31,6 @@ import mekanism.api.Upgrade;
 import mekanism.api.chemical.gas.IGasTank;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.math.FloatingLong;
-import mekanism.client.sound.SoundHandler;
 import mekanism.common.capabilities.energy.MachineEnergyContainer;
 import mekanism.common.capabilities.holder.chemical.ChemicalTankHelper;
 import mekanism.common.capabilities.holder.chemical.IChemicalTankHolder;
@@ -44,7 +45,6 @@ import mekanism.common.inventory.container.sync.SyncableItemStack;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.chemical.GasInventorySlot;
 import mekanism.common.inventory.container.slot.SlotOverlay;
-import mekanism.common.config.MekanismConfig;
 import mekanism.common.tile.interfaces.IHasDumpButton;
 import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.registries.MekanismGases;
@@ -54,10 +54,8 @@ import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
 import mekanism.common.util.MekanismUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -65,10 +63,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
 
 /**
  * Assembly Table tile built on Mekanism's configurable machine base. It supports dismantling
@@ -115,10 +110,6 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
     private MachineEnergyContainer<AssemblyTableTile> energyContainer;
     private IGasTank gasTank;
 
-    @Nullable
-    private SoundInstance mswActiveSound;
-    private int mswSoundCooldown;
-
     private MachineMode mode = MachineMode.DISMANTLE;
     private boolean precision;
     private MachineStatus status = MachineStatus.IDLE;
@@ -138,7 +129,10 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
 
     private void configureSides() {
         rebuildConfigComponent();
-        ejectorComponent = new TileComponentEjector(this);
+        // MEK's native ejector handles auto-output for every transmission type according to the
+        // configured output sides and each config's eject toggle (item, gas and energy).
+        ejectorComponent = new TileComponentEjector(this)
+                .setOutputData(configComponent, TransmissionType.ITEM, TransmissionType.GAS, TransmissionType.ENERGY);
     }
 
     /**
@@ -152,7 +146,9 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
         }
         configComponent = new TileComponentConfig(this, TransmissionType.ITEM, TransmissionType.GAS, TransmissionType.ENERGY);
         configureItemRoles();
-        configComponent.setupInputConfig(TransmissionType.GAS, gasTank);
+        // Gas uses the same configurable per-face input/output (and input+output) modes as MEK's
+        // chemical tank; the gas slot itself stays INPUT-red independent of machine mode.
+        configComponent.setupIOConfig(TransmissionType.GAS, gasTank, RelativeSide.FRONT);
         configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer);
     }
 
@@ -232,6 +228,31 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
         return builder.build();
     }
 
+    /**
+     * Number of capacity upgrades installed through Mekanism's own upgrade slots (0..8). The
+     * custom Upgrade.CAPACITY constant is appended at runtime by UpgradeMixin.
+     */
+    public int capacityUpgradeCount() {
+        Upgrade capacity = CapacityUpgrades.capacity();
+        if (capacity == null || getComponent() == null) {
+            return 0;
+        }
+        return CapacityUpgradeMath.installed(getComponent().getUpgrades(capacity));
+    }
+
+    /** Per-slot item limit of the 6x4 grid, including installed capacity upgrades. */
+    public int gridStackLimit() {
+        return CapacityUpgradeMath.gridStackLimit(capacityUpgradeCount());
+    }
+
+    @Override
+    public List<Component> getInfo(Upgrade upgrade) {
+        if (upgrade == CapacityUpgrades.capacity()) {
+            return List.of(Component.translatable("upgrade.mekanism_superb_works.capacity.description"));
+        }
+        return super.getInfo(upgrade);
+    }
+
     @Override
     protected IEnergyContainerHolder getInitialEnergyContainers(IContentsListener listener) {
         EnergyContainerHelper builder = EnergyContainerHelper.forSideWithConfig(this::getDirection, this::getConfig);
@@ -247,7 +268,8 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
         Settings settings = ConfigManager.settings();
         gasTank = mekanism.api.chemical.ChemicalTankBuilder.GAS.create(
                 settings.gasCapacityMb(),
-                mekanism.api.chemical.ChemicalTankBuilder.GAS.notExternal,
+                // External extraction is allowed so sides configured as output/input_output work.
+                mekanism.api.chemical.ChemicalTankBuilder.GAS.alwaysTrueBi,
                 mekanism.api.chemical.ChemicalTankBuilder.GAS.alwaysTrueBi,
                 gas -> gas == MekanismGases.ETHENE.get(),
                 listener);
@@ -338,66 +360,6 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
             hintTicks--;
         }
         processServer();
-        ejectOutputs();
-    }
-
-    // ---- client sound controller (MEK loop sound, edge/cooldown guarded) ----
-
-    /**
-     * MEK's default per-tile updateSound path restarted/interleaved loop instances in the test
-     * environment. We disable that path for this tile and own one looping SoundInstance: it is
-     * started at most once per activation (or after a 20-tick retry cooldown), never inserted on
-     * every tick, stops when the machine is not active, and is stopped explicitly on removal.
-     */
-    @Override
-    protected boolean canPlaySound() {
-        return false;
-    }
-
-    @Override
-    protected void onUpdateClient() {
-        super.onUpdateClient();
-        manageMswSound();
-    }
-
-    @Override
-    public void setRemoved() {
-        stopMswSound();
-        super.setRemoved();
-    }
-
-    private void manageMswSound() {
-        if (level == null || !level.isClientSide || soundEvent == null || !hasSound()) {
-            stopMswSound();
-            return;
-        }
-        boolean shouldPlay = getActive() && !isRemoved() && MekanismConfig.client.enableMachineSounds.get();
-        if (!shouldPlay || isFullyMuffled()) {
-            stopMswSound();
-            return;
-        }
-        if (mswActiveSound != null && Minecraft.getInstance().getSoundManager().isActive(mswActiveSound)) {
-            return;
-        }
-        if (mswSoundCooldown > 0) {
-            mswSoundCooldown--;
-            return;
-        }
-        mswActiveSound = SoundHandler.startTileSound(soundEvent, getSoundCategory(), getInitialVolume(),
-                level.getRandom(), getSoundPos(), true);
-        mswSoundCooldown = 20;
-        if (mswActiveSound != null) {
-            MekanismSuperbWorks.LOGGER.info("[sound] assembly table loop started at {}", getSoundPos());
-        }
-    }
-
-    private void stopMswSound() {
-        if (mswActiveSound != null || mswSoundCooldown != 0) {
-            SoundHandler.stopTileSound(getSoundPos());
-            mswActiveSound = null;
-            mswSoundCooldown = 0;
-            MekanismSuperbWorks.LOGGER.info("[sound] assembly table loop stopped at {}", getSoundPos());
-        }
     }
 
     @Override
@@ -720,23 +682,29 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
         for (int i = 0; i < GRID_SIZE; i++) {
             simulated[i] = gridSlots.get(i).getStack().copy();
         }
-        return simulateInsert(simulated, pendingOutputs);
+        return simulateInsert(simulated, pendingOutputs, gridStackLimit());
     }
 
-    private static boolean simulateInsert(ItemStack[] slots, List<ItemStack> outputs) {
+    /**
+     * @param gridLimit per-slot limit of the 6x4 grid (64 with no capacity upgrades, up to 576
+     *                   with 8). Single-slot assembly output keeps its own 64 limit and is
+     *                   handled separately in {@link #canPlacePending()}.
+     */
+    private static boolean simulateInsert(ItemStack[] slots, List<ItemStack> outputs, int gridLimit) {
         for (ItemStack output : outputs) {
             int remaining = output.getCount();
             for (int i = 0; i < slots.length && remaining > 0; i++) {
                 ItemStack existing = slots[i];
-                if (!existing.isEmpty() && ItemStack.isSameItemSameTags(existing, output) && existing.getCount() < 64) {
-                    int add = Math.min(remaining, 64 - existing.getCount());
+                if (!existing.isEmpty() && ItemStack.isSameItemSameTags(existing, output)
+                        && existing.getCount() < gridLimit) {
+                    int add = Math.min(remaining, gridLimit - existing.getCount());
                     existing.grow(add);
                     remaining -= add;
                 }
             }
             for (int i = 0; i < slots.length && remaining > 0; i++) {
                 if (slots[i].isEmpty()) {
-                    int add = Math.min(remaining, 64);
+                    int add = Math.min(remaining, gridLimit);
                     slots[i] = output.copyWithCount(add);
                     remaining -= add;
                 }
@@ -774,7 +742,7 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
         for (int i = 0; i < GRID_SIZE; i++) {
             live[i] = gridSlots.get(i).getStack().copy();
         }
-        if (!simulateInsert(live, pendingOutputs)) {
+        if (!simulateInsert(live, pendingOutputs, gridStackLimit())) {
             return false;
         }
         for (int i = 0; i < GRID_SIZE; i++) {
@@ -783,52 +751,6 @@ public class AssemblyTableTile extends TileEntityConfigurableMachine implements 
             }
         }
         return true;
-    }
-
-    /**
-     * Pushes machine outputs to adjacent item handlers, but only on sides configured as item
-     * outputs AND only when auto-eject ("主动弹出") is enabled in the MEK item config. Without an
-     * output side / eject toggle nothing is pushed (hoppers may still pull from output sides).
-     */
-    private void ejectOutputs() {
-        if (level == null || level.isClientSide) {
-            return;
-        }
-        if (configComponent == null) {
-            return;
-        }
-        ConfigInfo itemConfig = configComponent.getConfig(TransmissionType.ITEM);
-        if (itemConfig == null || !itemConfig.isEjecting()) {
-            return;
-        }
-        List<AssemblySlot> outputs = mode == MachineMode.DISMANTLE ? gridSlots
-                : (singleSlot == null || singleSlot.isEmpty() ? List.of() : List.of(singleSlot));
-        Direction facing = getDirection();
-        for (Direction direction : Direction.values()) {
-            RelativeSide relativeSide = RelativeSide.fromDirections(facing, direction);
-            DataType sideType = itemConfig.getDataType(relativeSide);
-            if (sideType == null || !sideType.canOutput()) {
-                continue;
-            }
-            net.minecraft.world.level.block.entity.BlockEntity neighbor = level.getBlockEntity(worldPosition.relative(direction));
-            if (neighbor == null) {
-                continue;
-            }
-            IItemHandler handler = neighbor.getCapability(ForgeCapabilities.ITEM_HANDLER, direction.getOpposite()).orElse(null);
-            if (handler == null) {
-                continue;
-            }
-            for (AssemblySlot slot : outputs) {
-                ItemStack stack = slot.getStack();
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                ItemStack remainder = ItemHandlerHelper.insertItemStacked(handler, stack.copy(), false);
-                if (remainder.getCount() != stack.getCount()) {
-                    slot.setStackInternal(remainder.isEmpty() ? ItemStack.EMPTY : remainder);
-                }
-            }
-        }
     }
 
     // ---- slot/automation policy ----

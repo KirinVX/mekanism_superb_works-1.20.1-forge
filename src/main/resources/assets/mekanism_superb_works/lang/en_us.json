@@ -23,5 +23,8 @@
   "mekanism_superb_works.marker.selected": "Recipe: Set",
   "mekanism_superb_works.status.mode": "%s",
   "tooltip.mekanism_superb_works.precision": "Precision Dismantling",
+  "item.mekanism_superb_works.capacity_upgrade": "Capacity Upgrade",
+  "upgrade.mekanism_superb_works.capacity": "Capacity Upgrade",
+  "upgrade.mekanism_superb_works.capacity.description": "Increases the item stack limit of the Assembly Table's 6x4 slots.",
   "tooltip.mekanism_superb_works.assembly_table.description": "Superb Assembly Table: dismantle containers into materials, precise dismantle (rare guarantee; energy x8, ethene x4), or assemble from a pinned recipe marker.\nDismantling does not return the vehicle's internal contents."
 }

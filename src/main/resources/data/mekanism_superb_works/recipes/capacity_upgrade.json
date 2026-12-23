@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "A#A",
+    " G "
+  ],
+  "key": {
+    "G": { "tag": "forge:glass/silica" },
+    "A": { "tag": "mekanism:alloys/infused" },
+    "#": { "tag": "forge:dusts/diamond" }
+  },
+  "result": {
+    "item": "mekanism_superb_works:capacity_upgrade"
+  },
+  "show_notification": true
+}

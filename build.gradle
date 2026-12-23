@@ -50,6 +50,8 @@ dependencies {
     // JEI is optional at runtime; compileOnly is used for the optional recipe click area plugin.
     compileOnly "mezz.jei:jei-1.20.1-forge:15.75.0.242"
     // Superb Warfare is a required runtime mod and is read reflectively only; no SBW classes/assets are packaged.
+    // Mixin is provided by Forge at runtime; the processor is only used to validate mixin annotations.
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 processResources {
@@ -80,6 +82,7 @@ tasks.named('jar', Jar).configure {
     // Only the MIT text for the Mekanism-derived texture/sound is needed inside the jar.
     // Forge/Gradle license texts remain in the repository for build-tool reference only.
     from(rootProject.file('licenses/third-party/Mekanism-MIT.txt')) { into 'META-INF/licenses/third-party' }
+    from(rootProject.file('licenses/third-party/MekanismEmpoweredCore-MIT.txt')) { into 'META-INF/licenses/third-party' }
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
@@ -88,7 +91,8 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'    : project.name,
                 'Implementation-Version'  : project.jar.archiveVersion,
                 'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'            : 'mekanism_superb_works.mixins.json'
         ])
     }
     finalizedBy 'reobfJar'

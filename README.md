@@ -3,7 +3,7 @@
 面向 **Minecraft 1.20.1 / Forge 47.4.x** 的 **Mekanism × Superb Warfare** 附属机器：
 `mekanism_superb_works:assembly_table`（通用卓越装配台 / Superb Assembly Table）。
 
-**版本：2.0.16（首个公开版本）**
+**版本：2.1.0（开发中，尚未发布；`main` 分支为 2.1.0 开发代码，最新 Release 为 2.0.16）**
 
 > **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 > 本项目不是 Mekanism 或 Superb Warfare 官方作品，也未获其背书。
@@ -16,7 +16,7 @@
 | 强制前置 | Mekanism `10.4.16.80`（`[10.4.16,10.5)`）；Superb Warfare `0.8.9`（`[0.8.9,0.8.10)`） |
 | 可选 | JEI `15.x`（原生“显示配方”悬停/点击、标记槽左键/R 查配方；编译期 `compileOnly`）；InstantUnify（标签统一兼容） |
 | 本项目许可 | 自有代码与除下述 MIT 衍生贴图/音效外的原创资源：**GPL-3.0-only**（`LICENSE.txt`）；版权人 KirinVX；每个 Release 随附对应 source zip |
-| 第三方 | Mekanism（MIT）机器框架/组件、`crusher.ogg` 音效、`steel_casing.png` 衍生贴图（署名见 `NOTICE.txt`、`THIRD-PARTY.md`、`licenses/third-party/Mekanism-MIT.txt`）；JEI（MIT，可选、不打包）；Superb Warfare（其 mods.toml 声明 GPL v3.0）仅运行期只读反射，不打包/不链接 |
+| 第三方 | Mekanism（MIT）机器框架/组件、`crusher.ogg` 音效、`steel_casing.png` 衍生方块贴图、`upgrade_energy.png` 衍生容量升级贴图（署名见 `NOTICE.txt`、`THIRD-PARTY.md`、`licenses/third-party/Mekanism-MIT.txt`）；Mekanism: Empowered Core（MIT）的 Upgrade 枚举扩展/Mixin 技术思路（见 `licenses/third-party/MekanismEmpoweredCore-MIT.txt`）；JEI（MIT，可选、不打包）；Superb Warfare（其 mods.toml 声明 GPL v3.0）仅运行期只读反射，不打包/不链接 |
 
 对应源码随 Release 的 source zip 提供，也可从上述仓库获取；单独取得 jar 时可按 GPLv3 第 6 条从仓库/Release 获取源码。
 
@@ -33,14 +33,19 @@
   - 幽灵预览：客户端按无序配方计算仍缺少的数量，**仅显示在空槽**；缺少数量为**橙色**并带深色底，真实材料保留原版白色实际计数；不额外发送数据包；
   - 状态栏第三行显示“配方：空 / 配方：已选”；悬停标记槽显示已标记物品 tooltip；空手左键或 R 打开该物品的 JEI 配方（非作弊查询）；携带物品左键设置/更换标记；Shift+点击清空按钮清除标记。
   - **不提供自动匹配**：没有标记时输入槽锁定；请先选定配方，并让自动化按该配方投料。
+- **容量升级（大缓存）**：`mekanism_superb_works:capacity_upgrade`（物品可堆叠 64，机器最多安装 2 个）通过 **MEK 原生升级标签页/升级槽**安装（与速度/能量/气体/消音同级；不另开 GUI 槽位），支持 MEK 原生安装进度/卸载与数量显示；物品继承 MEK 原生 `ItemUpgrade`，**潜行 + 右键机器**可直接安装，tooltip 沿用“按住 Shift 查看详情 / 最多可安装：2”原生样式。
+  - 基础每格上限 64；**每个升级使 6×4 槽组每格堆叠上限 ×2**：1 个→128，2 个→256（满升级 4 组）；**只作用于 6×4 槽组**（拆解时输出组、装配时输入组同一组槽位），单槽仍为 64。
+  - 装配所需材料单格超过 64（如整合包装配配方的 96/80）时，安装 1 个容量升级即可让单格容纳 128；满 2 个支持 256。
+  - 升级标签页的“可用升级”中显示容量升级（品字形三方块图标）；安装后列表显示“容量升级”及数量（最高 2/2）。描述文本保持 MEK 简洁风格，只说明提高 6×4 槽位堆叠上限，不列出具体数值。移除升级后，已超过新上限的现有堆叠不会被删除，但后续插入/合并受新上限限制。
 - **回收**：唯一模式为“加权概率 + 随机舍入”：
   - `q`：共享总保存率（`quantity_rate_min..quantity_rate_max`）；`s_i`：每种物品独立种类保存率（`retention_rate_min..retention_rate_max`）；
   - 权重 = 概率倍率：`w_i = min(1, weight_i / max(1, default_weight))`；`p_i = q/10000 × s_i/10000 × w_i`；
   - 产出：`amount × p` 的整数部分必出，小数部分按概率额外产出 1 个（随机舍入）；上限为 `amount`；
   - 低权重/稀有物品未开精准时仍有概率，但概率较低；精准开启时若配方含 eligible rare（`rare && weight>0`）且本次无 rare 产出，则均匀选一个保底 1 个；精准费用倍率（默认 8× 能量 / 4× 乙烯）仅对拆解且配方含 eligible rare 时生效；
   - 全部输出权重为 0 时拒绝整单（不耗材料/能量/气体）；`weight=0` 的单项永不产出。
-- **MEK 机制**：机器基类/GUI/侧配/升级/安全/红石检测/消音/警告/气体与能量管理继承自 MEK；能量/乙烯按 tick 消耗；**红石检测按钮生效**（禁用/高/低/脉冲；不满足时状态“红石待机”，不耗能、不推进、保留进度与待处理产物）；自动弹出仅在物品侧配 `isEjecting()` 且对应面 `canOutput()` 时执行；拆解输出/装配输出可被漏斗等抽取。
+- **MEK 机制**：机器基类/GUI/侧配/升级/安全/红石检测/消音/警告/气体与能量管理继承自 MEK；能量/乙烯按 tick 消耗；**红石检测按钮生效**（禁用/高/低/脉冲；不满足时状态“红石待机”，不耗能、不推进、保留进度与待处理产物）；自动弹出使用 **MEK 原生 `TileComponentEjector`**（物品/气体/能量按输出面与各配置的“弹出”开关；与 MEK 机器行为一致）；循环音效使用 **MEK 原生 `TileEntityMekanism` 声音路径**（激活播放/停用停止/消音与冷却）；拆解输出/装配输出可被漏斗等抽取。
 - **安全与边界**：输出槽放不下整单结果时，不放入任何产物、不消耗输入，保留 pending 结果与输入，状态“空间不足”；腾出空间后自动继续。结果全部被保存率舍去（0 个物品）时正常消耗输入。
+- **GUI 槽位配色（MEK 风格）**：化学品输入槽固定为 **INPUT 红色**（不随拆解/装配模式变化），气体按 MEK 化学罐方式逐面配置输入 / 输出 / 输入输出；标记槽为**青色**（DARK_AQUA）；6×4 / 单槽仍按输入红、输出蓝边框随模式切换。
 - **其它**：镐 `mineable/pickaxe`；拆台按 MEK loot `copy_nbt` 保留内容物/气体/能量/升级/配置/自定义状态；中文配置注释。
 
 ## 不在范围 / 已知限制
@@ -49,6 +54,8 @@
 - **附加回收模式**：不提供；仅“加权概率 + 随机舍入”单一模型。
 - **美术**：当前为占位风格，最终美术未定。
 - **旧 1.0.0 存档**：不兼容，不提供迁移。
+- **容量升级获取**：默认合成配方参考 MEK 现有升级插件，中心材料改为钻石粉：有序合成 `G / A#A / G`，其中 `G=#forge:glass/silica`、`A=#mekanism:alloys/infused`、`#=#forge:dusts/diamond`；也可从创造标签获取。配方文件：`data/mekanism_superb_works/recipes/capacity_upgrade.json`。
+- **Upgrade 枚举扩展兼容性**：容量升级通过 Mixin 在 Mekanism 的 `Upgrade` 枚举末尾追加常量（与 Mekanism: Empowered Core 同类技术）；与同样扩展该枚举的其他模组同时使用时可能需要额外兼容验证（本整合包未装此类模组）。服务端/客户端都需安装本模组。
 - 完整整合包 KubeJS 固定炮台覆盖、InstantUnify 实际配置回归、部分修饰键/逐面侧配/红石完整通电断电等交互尚未逐项实机确认；请以实际环境测试为准。
 
 ## 配置
@@ -74,7 +81,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 .\gradlew.bat selfCheck --console=plain
 ```
 
-- `build` 包含 `selfCheck`（56 项）。
+- `build` 包含 `selfCheck`（64 项）。
 - Mekanism 依赖来自 `https://modmaven.dev/`；JEI API 来自 `https://maven.blamejared.com/`（仅 `compileOnly`，不会打入 jar）；SBW 仅运行期反射，不参与编译。
 - 发布产物：GitHub Release（jar、source zip、SHA-256）。
 

@@ -23,5 +23,8 @@
   "mekanism_superb_works.marker.selected": "配方：已选",
   "mekanism_superb_works.status.mode": "模式：%s",
   "tooltip.mekanism_superb_works.precision": "精准拆解",
+  "item.mekanism_superb_works.capacity_upgrade": "容量升级",
+  "upgrade.mekanism_superb_works.capacity": "容量升级",
+  "upgrade.mekanism_superb_works.capacity.description": "提高装配台 6×4 槽位的物品堆叠上限。",
   "tooltip.mekanism_superb_works.assembly_table.description": "通用卓越装配台：拆解集装箱为材料、精准拆解（稀有保底，能耗×8/乙烯×4）、按配方标记装配产物。\n拆解不会返还载具内部的内容物。"
 }

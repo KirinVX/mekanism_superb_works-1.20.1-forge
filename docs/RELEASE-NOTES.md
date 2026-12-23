@@ -1,5 +1,29 @@
 # 版本说明
 
+## 2.1.0 — 容量升级（开发中，尚未发布）
+
+### 新增
+
+- **容量升级（`mekanism_superb_works:capacity_upgrade`）**：物品可堆叠 64 个；机器最多安装 **2 个**；通过 **MEK 原生升级标签页/升级槽**安装（与速度/能量/气体/消音同级，使用 MEK 的安装/卸载/数量界面；不另开 GUI 槽位）。
+  - 基础每格上限 64；**每个升级使 6×4 槽组每格堆叠上限 ×2**：1 个→128，2 个→256（满升级 4 组物品）。
+  - **只作用于 6×4 槽组**（拆解输出组 / 装配输入组共用这组槽位）；单槽仍为 64。升级标签页的“可用升级”显示容量升级（品字形三方块图标）；已安装列表显示“容量升级”及数量（最高 2/2）；描述文本按 MEK 简洁风格只说明提高堆叠上限，不显示具体数值。
+  - 装配单格超过 64 的配方（如 96/80）安装 1 个容量升级即可容纳；满 2 个支持 256。移除升级后现有超上限堆叠保留，后续插入按新上限限制。
+  - 物品贴图沿用 MEK 升级插件风格（MIT 衍生，见 `NOTICE.txt`/`THIRD-PARTY.md`），中央图案为紧凑、边框相接的“品”字形三方块。
+  - 机器被拆下时，容量升级随 MEK 原生 `componentUpgrade` 一并保存/恢复。
+- 为让自定义升级走 MEK 原生升级槽，加入 `UpgradeMixin`（在 `Upgrade` 枚举末尾追加 CAPACITY）与 `UpgradeUtilsMixin`（升级图标/列表使用本模组物品）；枚举扩展方式参考 Mekanism: Empowered Core（MIT，新增许可文本 `licenses/third-party/MekanismEmpoweredCore-MIT.txt`）。
+- **修复漏掉的 MEK 原生升级行为**：`CapacityUpgradeItem` 改为继承 `mekanism.common.item.ItemUpgrade`，因此与 MEK 升级插件一样支持**潜行 + 右键机器直接安装**（`ItemUpgrade.useOn` → `TileComponentUpgrade.addUpgrades`，按剩余可安装数消耗物品），并继承原生的“按住详情键查看描述 / 最多可安装：2”tooltip 与稀有度；不再手写 tooltip/`IUpgradeItem`。
+- **与 MEK 10.4.16.80 源码对比去重**：删除自实现、改用 MEK 原生：① 自动弹出改用 `TileComponentEjector.setOutputData(configComponent, ITEM, GAS, ENERGY)` + `TileEntityConfigurableMachine.onUpdateServer` 原生 tick；② 循环音效改用 `TileEntityMekanism` 原生 `updateSound`/`canPlaySound`（不再自管 SoundInstance/冷却/`setRemoved`）；③ `getInfo` 非容量升级委托 `super.getInfo`（复用 MEK 默认 SPEED/倍率说明）。容量升级 Math/Mixin、配方循环与回收、幽灵提示、JEI 等 MEK 无对应功能的自有逻辑保留。
+- 创造标签现在实际列出装配台与容量升级（之前标签为空）。
+- GUI 槽位配色对齐 MEK：化学品输入槽改为 `DataType.INPUT`（红色），**不随模式切换变化**；气体侧配置改为 MEK 单罐 IO 方式（`setupIOConfig`，可逐面配置输入/输出/输入输出；提取谓词允许外部抽取）；标记槽改为青色 `SlotType.OUTPUT_2`（DARK_AQUA）。
+- 输出空间预演（`simulateInsert`）改用 6×4 槽组动态上限；基础无升级时行为仍为 64。
+- SelfCheck 增至 **64 项**（新增容量上限算术边界检查）。
+
+### 说明
+
+- 容量升级默认配方参考 MEK 现有升级插件（有序 `G / A#A / G`；`G=#forge:glass/silica`、`A=#mekanism:alloys/infused`），中心材料改为钻石粉 `#forge:dusts/diamond`；配方文件 `data/mekanism_superb_works/recipes/capacity_upgrade.json`；创造标签中也可获取。
+- 与同样扩展 Mekanism `Upgrade` 枚举的其他模组同时使用可能需要兼容验证（本整合包未装此类模组）；服务端与客户端都需安装。
+- 构建通过 `clean build` 与 SelfCheck 64/0；2.1.0 尚未发布 Release；`main` 分支包含 2.1.0 开发代码，最新 Release 仍为 2.0.16（待封版）。
+
 ## 2.0.16 — 首个公开版本
 
 发布日期：2026-12-23

@@ -4,7 +4,7 @@ Copyright (C) 2026 KirinVX. Project owner and copyright holder: KirinVX.
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 This project's own source code and original assets (other than the MIT-derived Mekanism
-texture and sound listed below) are licensed under GNU GPL v3 only (SPDX: GPL-3.0-only).
+textures and sound listed below) are licensed under GNU GPL v3 only (SPDX: GPL-3.0-only).
 See LICENSE.txt for the full license text.
 
 Corresponding source code is available at:
@@ -36,8 +36,20 @@ Mekanism integration:
     - Block texture: assets/mekanism_superb_works/textures/block/assembly_table.png is a
       modified derivative of Mekanism's assets/mekanism/textures/block/steel_casing.png
       (central marker changed; the remainder is a pixel-identical copy), used under the MIT License.
+    - Capacity upgrade item texture: assets/mekanism_superb_works/textures/item/capacity_upgrade.png
+      is a modified derivative of Mekanism's assets/mekanism/textures/item/upgrade_energy.png
+      (upgrade-plugin frame retained; central glyph replaced by three blocks in a triangular
+      "pin"-like arrangement), used under the MIT License.
   Mekanism's MIT license text is in licenses/third-party/Mekanism-MIT.txt; attribution and
   third-party details are in THIRD-PARTY.md.
+
+Mixin upgrade-enum extension technique:
+  The approach used to append a custom constant to Mekanism's Upgrade enum (an @Invoker on the
+  enum constructor and an @Inject before UPGRADES = values() in Upgrade.<clinit>) and to expose
+  the custom upgrade through Mekanism's upgrade UI is adapted from Mekanism: Empowered Core
+  by Lapis256 (https://github.com/Lapis256/MekanismEmpowered), licensed under the MIT License.
+  Our implementation is limited to the single CAPACITY upgrade and was rewritten for this mod;
+  the original MIT license text is in licenses/third-party/MekanismEmpoweredCore-MIT.txt.
 
 Third-party components remain under their own licenses; this project does not
 relicense them. See THIRD-PARTY.md and licenses/third-party/ for details.
