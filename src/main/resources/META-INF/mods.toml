@@ -1,0 +1,55 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/KirinVX/mekanism_superb_works-1.20.1-forge/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="通用机械：卓越工坊"
+displayURL="https://github.com/KirinVX/mekanism_superb_works-1.20.1-forge"
+authors="${mod_authors}"
+credits="${mod_credits}"
+description='''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="mekanism"
+    mandatory=true
+    versionRange="[10.4.16,10.5)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="superbwarfare"
+    mandatory=true
+    versionRange="[0.8.9,0.8.10)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="instantunify"
+    mandatory=false
+    versionRange="[1.0.0,1.0.1)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    mandatory=false
+    versionRange="[15,16)"
+    ordering="NONE"
+    side="CLIENT"

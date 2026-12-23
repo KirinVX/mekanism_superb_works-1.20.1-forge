@@ -1,0 +1,26 @@
+# Build / local IDE / run directories
+.gradle/
+build/
+run*/
+.mcdev/
+logs/
+libs/
+tmp/
+.tmp/
+forge-src-temp/
+.idea/
+*.iml
+.vscode/
+bin/
+
+# Local-only verification records, logs, screenshots and archived history.
+# Public repository carries only necessary code and current docs.
+docs-local/
+docs/evidence/
+docs/EVIDENCE.md
+*.log
+
+# Release binaries/source archives are generated deliverables, not repository history.
+release/*.jar
+release/*.zip
+release/*.sha256

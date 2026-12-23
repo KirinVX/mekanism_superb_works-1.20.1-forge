@@ -1,0 +1,43 @@
+Mekanism: Superb Works
+Copyright (C) 2026 KirinVX. Project owner and copyright holder: KirinVX.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+
+This project's own source code and original assets (other than the MIT-derived Mekanism
+texture and sound listed below) are licensed under GNU GPL v3 only (SPDX: GPL-3.0-only).
+See LICENSE.txt for the full license text.
+
+Corresponding source code is available at:
+  https://github.com/KirinVX/mekanism_superb_works-1.20.1-forge
+Each release also ships the corresponding source archive and SHA-256 alongside the jar:
+  https://github.com/KirinVX/mekanism_superb_works-1.20.1-forge/releases
+If you received a jar without the corresponding source, the same source is available from
+the repository and release links above (GPLv3 section 6 written offer / network access).
+
+DSH (DeepSeek Harness) is an AI coding agent that assisted in completing this mod.
+DSH is not an author, human, project owner or copyright holder and does not claim
+copyright in the executable work. Implementation, verification and seal review were
+assisted by DSH under KirinVX's ownership and direction.
+
+This mod is an add-on for Mekanism and Superb Warfare (Minecraft 1.20.1 / Forge).
+It is not affiliated with or endorsed by the authors of Mekanism or Superb Warfare.
+Superb Warfare classes and assets are not linked, copied or packaged; SBW recipes are
+read at runtime through read-only reflection against Superb Warfare 0.8.9.
+Superb Warfare 0.8.9's own mods.toml declares GNU General Public License v3.0.
+
+Mekanism integration:
+  Mekanism (https://github.com/mekanism/Mekanism), licensed under the MIT License.
+  This mod depends on Mekanism 10.4.16.80 (mods.toml version 10.4.16) for its machine
+  framework, GUI elements, side configuration, upgrade/security components, gas and
+  energy APIs. The following MIT-licensed Mekanism assets are used:
+    - Machine work sound: Mekanism crusher sound effect (assets/mekanism/sounds/tile/crusher.ogg),
+      copied under the MIT License and renamed to
+      assets/mekanism_superb_works/sounds/assembly_table_running.ogg ("Superb Assembly Table working").
+    - Block texture: assets/mekanism_superb_works/textures/block/assembly_table.png is a
+      modified derivative of Mekanism's assets/mekanism/textures/block/steel_casing.png
+      (central marker changed; the remainder is a pixel-identical copy), used under the MIT License.
+  Mekanism's MIT license text is in licenses/third-party/Mekanism-MIT.txt; attribution and
+  third-party details are in THIRD-PARTY.md.
+
+Third-party components remain under their own licenses; this project does not
+relicense them. See THIRD-PARTY.md and licenses/third-party/ for details.

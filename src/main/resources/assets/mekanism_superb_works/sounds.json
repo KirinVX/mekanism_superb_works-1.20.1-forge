@@ -1,0 +1,12 @@
+{
+  "tile.machine.assembly_table_running": {
+    "category": "block",
+    "subtitle": "sound_event.mekanism_superb_works.tile.machine.assembly_table_running",
+    "sounds": [
+      {
+        "name": "mekanism_superb_works:assembly_table_running",
+        "stream": false
+      }
+    ]
+  }
+}
